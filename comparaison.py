@@ -45,8 +45,7 @@ def create_combined_gif(x, tsteps, original_snapshot, autoencoder_reconstructed,
     ani = FuncAnimation(fig, update, frames=len(tsteps), blit=True)
 
     # Sauvegarde
-    filename = (f"comparison/"
-        f"ae_reconstruction_latent_{latent_dim}.gif")
+    filename = os.path.join(FIGURES_FOLDER, f"ae_reconstruction_latent_{latent_dim}.gif")
 
     ani.save(filename, writer=PillowWriter(fps=10))
     plt.close(fig)
@@ -56,6 +55,7 @@ def create_combined_gif(x, tsteps, original_snapshot, autoencoder_reconstructed,
 SNAPSHOT_FILE = "snapshot_matrix.npy"
 AE_FOLDER = "AE_models"
 OUTPUT_FOLDER = "comparison"
+FIGURES_FOLDER = "figures"
 
 # Dimensions réduites à comparer :
 dimensions = list(range(2, 51, 2))
@@ -63,6 +63,7 @@ gif_dimensions = [2, 10, 20, 30, 50]
 
 # Création du dossier de résultats
 os.makedirs(OUTPUT_FOLDER, exist_ok=True)
+os.makedirs(FIGURES_FOLDER, exist_ok=True)
 
 class DenseAutoencoder(nn.Module):
 
@@ -273,11 +274,11 @@ plt.legend()
 plt.tight_layout()
 
 # Sauvegarde de la figure
-figure_file = os.path.join(OUTPUT_FOLDER, "POD_vs_AE_reconstruction_error.pdf")
+figure_file = os.path.join(FIGURES_FOLDER, "POD_vs_AE_reconstruction_error.pdf")
 plt.savefig(figure_file, format="pdf")
 
 # Également en PNG
-plt.savefig(os.path.join(OUTPUT_FOLDER, "POD_vs_AE_reconstruction_error.png"), dpi=300)
+plt.savefig(os.path.join(FIGURES_FOLDER, "POD_vs_AE_reconstruction_error.png"), dpi=300)
 plt.close()
 
 print("\n")
