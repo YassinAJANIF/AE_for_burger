@@ -1,14 +1,16 @@
 import numpy as np
 
 # Paramètres
-Rnum = 1000.0
+PULSE_WIDTH = 2.0e-4  # Conservé pour compatibilité avec l'exemple d'impulsion
+PULSE_SHIFT = 1.0e-1  # Conservé pour compatibilité avec l'exemple d'impulsion
+SPEED = 1000.0        # Nombre de Reynolds de la solution exacte
+FINAL_TIME = 2.0
+N_TIME_SAMPLES = 1000
+N_SPACE_SAMPLES = 2**12
 
-# Maillage spatial : 2048 points entre 0 et 1
-x = np.linspace(0.0, 1.0, num=2048)
-
-# 200 instants entre t = 0 et t = 2
-ntsteps = 1000
-tsteps = np.linspace(0.0, 2.0, num=ntsteps)
+Rnum = SPEED
+x = np.linspace(0.0, 1.0, num=N_SPACE_SAMPLES)
+tsteps = np.linspace(0.0, FINAL_TIME, num=N_TIME_SAMPLES)
 
 
 # ------------------------------------------------------------------
