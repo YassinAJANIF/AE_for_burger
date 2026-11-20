@@ -5,7 +5,7 @@ PULSE_WIDTH = 2.0e-4  # Conservé pour compatibilité avec l'exemple d'impulsion
 PULSE_SHIFT = 1.0e-1  # Conservé pour compatibilité avec l'exemple d'impulsion
 SPEED = 1000.0        # Nombre de Reynolds de la solution exacte
 FINAL_TIME = 2.0
-N_TIME_SAMPLES = 1000
+N_TIME_SAMPLES = 1500
 N_SPACE_SAMPLES = 2**12
 
 Rnum = SPEED
