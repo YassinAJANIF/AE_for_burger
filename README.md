@@ -1,71 +1,15 @@
-## Génération du jeu de données
+# Reconstruction de la solution de Burgers
 
-Le script `generation.py` génère le jeu de données de référence à partir de la solution exacte de l'équation de Burgers.
-
-* **Espace :** 2048 points sur `[0, 1]`
-* **Temps :** 1000 instants sur `[0, 2]`
-* **Paramètre :** `Rnum = 1000`
-* **Sortie :** `snapshot_matrix.npy` de taille `(2048, 1000)`
-
-Le fichier `snapshot_matrix.npy` est ensuite utilisé comme entrée par les autres scripts du projet.
-
-## Entraînement des Autoencoders
-
-Le script `ae.py` entraîne plusieurs **autoencoders denses** à partir de `snapshot_matrix.npy`.
-Les données sont séparées en **80 % entraînement / 20 % validation**, puis un modèle est entraîné pour chaque dimension latente de `2` à `50` (pas de `2`).
-L'entraînement utilise **Adam**, une perte **MSE**, un scheduler de learning rate et un **early stopping**.
-Les modèles entraînés sont sauvegardés dans `AE_models/` et les courbes de loss dans `AE_losses/`.
-Les principaux paramètres modifiables sont `latent_dims`, `num_epochs`, `patience` et `learning_rate`.
-
-### Exécution
+Exécuter depuis la racine du dépôt.
 
 ```bash
+python3 generation.py
 python3 ae.py
-```
-## Comparaison POD / Autoencoder
-
-Le script `comparaison.py` compare la **POD (Proper Orthogonal Decomposition)** et les **Autoencoders** en termes d'erreur de reconstruction.
-Il charge les snapshots depuis `snapshot_matrix.npy` ainsi que les modèles entraînés présents dans `AE_models/`.
-Pour chaque dimension réduite de `2` à `50` (pas de `2`), il calcule l'erreur relative de reconstruction de la POD et de l'Autoencoder.
-Les erreurs sont calculées avec la norme de Frobenius :
-
-```text
-||X - X_reconstructed|| / ||X||
-```
-
-Les résultats sont sauvegardés dans `comparison/pod_vs_ae_errors.csv`.
-Des GIFs comparant la solution originale et la reconstruction AE sont générés pour les dimensions `2, 10, 20, 30 et 50`.
-La comparaison des erreurs POD / AE est également représentée sur un graphique en échelle logarithmique.
-Les figures sont sauvegardées aux formats **PDF** et **PNG** dans le dossier `figures/`, avec les GIFs.
-Si un modèle AE est absent, la dimension correspondante est ignorée pour l'AE et l'erreur est indiquée comme `N/A`.
-
-### Fichiers nécessaires
-
-```text
-snapshot_matrix.npy
-AE_models/dense_autoencoder_complete_latent_*.pth
-```
-
-### Exécution
-
-```bash
 python3 comparaison.py
 ```
-## Ordre d'exécution
 
-Les scripts doivent être exécutés dans l'ordre suivant :
-
-```text
-1. generation.py
-        ↓
-2. ae.py
-        ↓
-3. comparaison.py
-```
-
-1. **`generation.py`** — génère `snapshot_matrix.npy`, utilisé comme donnée d'entrée.
-2. **`ae.py`** — entraîne les Autoencoders à partir des snapshots et sauvegarde les modèles dans `AE_models/`.
-3. **`comparaison.py`** — compare les Autoencoders avec la POD et enregistre le CSV dans `comparison/` et les figures dans `figures/`.
-
-Chaque étape dépend donc des fichiers générés par l'étape précédente.
-
+- `generation.py` échantillonne la solution exacte sur 4 096 points dans [0, 1] et 1 000 instants dans [0, 2], avec un nombre de Reynolds de 1 000. La sortie est `snapshot_matrix.npy` de forme `(4096, 1000)`.
+- Les 500 snapshots impairs (indices NumPy 0, 2, …) sont réservés à l'apprentissage. La POD utilise les 500. Pour l'autoencodeur, un snapshot sur cinq de ce groupe sert à la validation (400 pour ajuster les poids, 100 pour l'arrêt anticipé).
+- Les 500 snapshots pairs (indices NumPy 1, 3, …) sont réservés au test. Le 500ᵉ snapshot correspond à l'indice NumPy 499.
+- `ae.py` entraîne les modèles pour les dimensions latentes 2 à 50 par pas de 2, puis enregistre les modèles dans `AE_models_odd/` et les historiques dans `AE_losses_odd/`. Relancer l'entraînement pour obtenir les modèles de ce découpage.
+- `comparaison.py` projette le snapshot exact 500 dans la base POD et le passe dans l'autoencodeur. Le CSV `comparison/snapshot_500_pod_vs_ae_errors.csv` contient les erreurs relatives en norme euclidienne pour chaque dimension. Une cellule `nan` indique un modèle absent. Le dossier `figures/` contient les courbes d'erreur, les profils du snapshot 500 et les GIFs sur les snapshots de test.
