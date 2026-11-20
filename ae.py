@@ -68,11 +68,9 @@ all_snapshots = torch.tensor(all_snapshots.T, dtype=torch.float32)
 print("Shape pour PyTorch :", all_snapshots.shape)
 
 # Création du dataset
-# Snapshots pairs (numérotation à partir de 1) réservés au développement.
-train_pool = all_snapshots[1::2]
-val_mask = torch.arange(len(train_pool)) % 5 == 4
-train_data = train_pool[~val_mask]
-val_data = train_pool[val_mask]
+# Les numéros de snapshots commencent à 1.
+train_data = all_snapshots[::2]   # 1, 3, 5, …
+val_data = all_snapshots[1::4]    # 2, 6, 10, …
 
 train_dataset = TensorDataset(train_data, train_data)
 val_dataset = TensorDataset(val_data, val_data)
@@ -97,9 +95,9 @@ patience = 30
 learning_rate = 1e-3
 
 # Dossiers de sauvegarde
-os.makedirs("AE_models_even", exist_ok=True)
+os.makedirs("AE_models_1500", exist_ok=True)
 
-os.makedirs("AE_losses_even", exist_ok=True)
+os.makedirs("AE_losses_1500", exist_ok=True)
 
 # Fonction d'entraînement
 def train_model(model, train_loader, val_loader, criterion, optimizer, scheduler, latent_dim, num_epochs, patience):
@@ -194,9 +192,9 @@ def train_model(model, train_loader, val_loader, criterion, optimizer, scheduler
         f"{best_val_loss:.8e}")
 
     # Sauvegarde des losses
-    np.save(f"AE_losses_even/train_losses_latent_{latent_dim}.npy", np.array(train_losses))
+    np.save(f"AE_losses_1500/train_losses_latent_{latent_dim}.npy", np.array(train_losses))
 
-    np.save(f"AE_losses_even/val_losses_latent_{latent_dim}.npy", np.array(val_losses))
+    np.save(f"AE_losses_1500/val_losses_latent_{latent_dim}.npy", np.array(val_losses))
 
     return train_losses, val_losses
 
@@ -224,7 +222,7 @@ for latent_dim in latent_dims:
     train_model(model, train_loader, val_loader, criterion, optimizer, scheduler, latent_dim, num_epochs=num_epochs, patience=patience)
 
     # Sauvegarde du modèle
-    model_filename = (f"AE_models_even/"
+    model_filename = (f"AE_models_1500/"
         f"dense_autoencoder_complete_latent_{latent_dim}.pth")
 
     torch.save(model, model_filename)
