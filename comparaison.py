@@ -241,14 +241,19 @@ for r in dimensions:
 
 # Profils du snapshot testé
 for r, x_pod in pod_profiles.items():
-    fig, ax = plt.subplots()
-    ax.plot(x, x_ref, label="Solution exacte", color="black")
-    ax.plot(x, x_pod, "--", label=f"POD (r={r})")
+    fig, ax = plt.subplots(figsize=(8, 4.5))
+    ax.plot(x, x_ref, color="black", linewidth=2, label="Solution exacte")
+    pod_error = reconstruction_error(x_ref, x_pod)
+    ax.plot(x, x_pod, color="blue", linestyle="--",
+            label=f"POD (r={r}), erreur relative = {pod_error:.2e}")
     if r in ae_profiles:
-        ax.plot(x, ae_profiles[r], ":", label=f"Autoencodeur (r={r})")
-    ax.set(xlabel="x", ylabel="u(x, t)",
+        x_ae = ae_profiles[r]
+        ae_error = reconstruction_error(x_ref, x_ae)
+        ax.plot(x, x_ae, color="red", linestyle="-.",
+                label=f"Autoencodeur (r={r}), erreur relative = {ae_error:.2e}")
+    ax.set(xlabel="Coordonnée spatiale x", ylabel="Amplitude u(x, t)",
            title=f"Snapshot 400 à t = {target_time:.4f}")
-    ax.legend()
+    ax.legend(loc="best", fontsize="small")
     fig.savefig(os.path.join(FIGURES_FOLDER, f"snapshot_400_rank_{r}.pdf"),
                 bbox_inches="tight")
     plt.close(fig)
@@ -287,7 +292,7 @@ for r, pod_error, ae_error in zip(dimensions, pod_errors,ae_errors):
 plt.figure(figsize=(9, 6))
 
 # POD
-plt.semilogy(dimensions, pod_errors, marker="o", linewidth=2, label="POD")
+plt.semilogy(dimensions, pod_errors, color="blue", linestyle="--", marker="o", linewidth=2, label="POD")
 
 # Autoencoder
 plt.semilogy(dimensions, ae_errors, marker="s", linewidth=2, label="Autoencoder")
