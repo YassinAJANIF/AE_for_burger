@@ -45,7 +45,7 @@ def create_combined_gif(x, tsteps, original_snapshot, autoencoder_reconstructed,
     ani = FuncAnimation(fig, update, frames=len(tsteps), blit=True)
 
     # Sauvegarde
-    filename = os.path.join(FIGURES_FOLDER, f"test_ae_reconstruction_latent_{latent_dim}.gif")
+    filename = os.path.join(FIGURES_FOLDER, f"test_1500_ae_reconstruction_latent_{latent_dim}.gif")
 
     ani.save(filename, writer=PillowWriter(fps=10))
     plt.close(fig)
@@ -53,8 +53,9 @@ def create_combined_gif(x, tsteps, original_snapshot, autoencoder_reconstructed,
 
 # Paramètres
 SNAPSHOT_FILE = "snapshot_matrix.npy"
-AE_FOLDER = "AE_models_even"
-TARGET_INDEX = 400
+AE_FOLDER = "AE_models_1500"
+TARGET_SNAPSHOT = 400
+TARGET_INDEX = TARGET_SNAPSHOT - 1
 OUTPUT_FOLDER = "comparison"
 FIGURES_FOLDER = "figures"
 
@@ -129,9 +130,9 @@ print("Shape de snapshot_matrix :", X.shape)
 x = np.linspace(0.0, 1.0, X.shape[0])
 
 tsteps = np.linspace(0.0, 2.0, X.shape[1])
-X_train = X[:, 1::2]
-X_test = X[:, ::2]
-x_ref = X_test[:, TARGET_INDEX // 2]
+X_train = X[:, ::2]
+X_test = X[:, 3::4]
+x_ref = X_test[:, TARGET_INDEX // 4]
 target_time = tsteps[TARGET_INDEX]
 
 # Fonction de calcul de l'erreur
@@ -226,9 +227,9 @@ for r in dimensions:
     X_ae = X_ae_torch.numpy().T
     
     if r in gif_dimensions:
-        create_combined_gif(x, tsteps[::2], X_test, X_ae, r)
+        create_combined_gif(x, tsteps[3::4], X_test, X_ae, r)
 
-    x_ae = X_ae[:, TARGET_INDEX // 2]
+    x_ae = X_ae[:, TARGET_INDEX // 4]
 
     # Calcul erreur
     error = reconstruction_error(x_ref, x_ae)
@@ -246,20 +247,20 @@ for r, x_pod in pod_profiles.items():
     if r in ae_profiles:
         ax.plot(x, ae_profiles[r], ":", label=f"Autoencodeur (r={r})")
     ax.set(xlabel="x", ylabel="u(x, t)",
-           title=f"Snapshot 401 à t = {target_time:.4f}")
+           title=f"Snapshot 400 à t = {target_time:.4f}")
     ax.legend()
-    fig.savefig(os.path.join(FIGURES_FOLDER, f"snapshot_401_rank_{r}.pdf"),
+    fig.savefig(os.path.join(FIGURES_FOLDER, f"snapshot_400_rank_{r}.pdf"),
                 bbox_inches="tight")
     plt.close(fig)
 
 # Sauvegarde des résultats numériques
 results = np.column_stack((dimensions, pod_errors, ae_errors))
 
-np.savetxt(os.path.join(OUTPUT_FOLDER, "snapshot_401_pod_vs_ae_errors.csv"), results, delimiter=",", header="dimension,POD,AE", comments="")
+np.savetxt(os.path.join(OUTPUT_FOLDER, "snapshot_400_pod_vs_ae_errors.csv"), results, delimiter=",", header="dimension,POD,AE", comments="")
 
 print("\n")
 print("Résultats sauvegardés dans :")
-print(os.path.join(OUTPUT_FOLDER, "snapshot_401_pod_vs_ae_errors.csv"))
+print(os.path.join(OUTPUT_FOLDER, "snapshot_400_pod_vs_ae_errors.csv"))
 
 # Affichage du tableau
 print("\n")
@@ -293,18 +294,18 @@ plt.semilogy(dimensions, ae_errors, marker="s", linewidth=2, label="Autoencoder"
 
 plt.xlabel("Dimension réduite")
 plt.ylabel("Erreur relative de reconstruction")
-plt.title("Erreur de reconstruction du snapshot 401")
+plt.title("Erreur de reconstruction du snapshot 400")
 plt.xticks(dimensions)
 plt.grid(True,which="both", linestyle="--", linewidth=0.5)
 plt.legend()
 plt.tight_layout()
 
 # Sauvegarde de la figure
-figure_file = os.path.join(FIGURES_FOLDER, "snapshot_401_pod_vs_ae_error.pdf")
+figure_file = os.path.join(FIGURES_FOLDER, "snapshot_400_pod_vs_ae_error.pdf")
 plt.savefig(figure_file, format="pdf")
 
 # Également en PNG
-plt.savefig(os.path.join(FIGURES_FOLDER, "snapshot_401_pod_vs_ae_error.png"), dpi=300)
+plt.savefig(os.path.join(FIGURES_FOLDER, "snapshot_400_pod_vs_ae_error.png"), dpi=300)
 plt.close()
 
 print("\n")
