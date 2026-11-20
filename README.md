@@ -36,7 +36,7 @@ Les erreurs sont calculées avec la norme de Frobenius :
 Les résultats sont sauvegardés dans `comparison/pod_vs_ae_errors.csv`.
 Des GIFs comparant la solution originale et la reconstruction AE sont générés pour les dimensions `2, 10, 20, 30 et 50`.
 La comparaison des erreurs POD / AE est également représentée sur un graphique en échelle logarithmique.
-Les figures sont sauvegardées aux formats **PDF** et **PNG** dans le dossier `comparison/`.
+Les figures sont sauvegardées aux formats **PDF** et **PNG** dans le dossier `figures/`, avec les GIFs.
 Si un modèle AE est absent, la dimension correspondante est ignorée pour l'AE et l'erreur est indiquée comme `N/A`.
 
 ### Fichiers nécessaires
@@ -65,7 +65,7 @@ Les scripts doivent être exécutés dans l'ordre suivant :
 
 1. **`generation.py`** — génère `snapshot_matrix.npy`, utilisé comme donnée d'entrée.
 2. **`ae.py`** — entraîne les Autoencoders à partir des snapshots et sauvegarde les modèles dans `AE_models/`.
-3. **`comparaison.py`** — compare les Autoencoders avec la POD et génère les résultats et figures dans `comparison/`.
+3. **`comparaison.py`** — compare les Autoencoders avec la POD et enregistre le CSV dans `comparison/` et les figures dans `figures/`.
 
 Chaque étape dépend donc des fichiers générés par l'étape précédente.
 
